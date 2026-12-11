@@ -1,0 +1,3 @@
+import {UserRound, Crown} from 'lucide-react'
+import Card from './Card'
+export default function PlayerSeat({player,active=false,me=false,winner=false}){return <div className={`seat ${active?'active':''} ${me?'mine':''}`}><div className="seat-info">{winner?<Crown size={16}/>:<UserRound size={16}/>}<b>{player.name}</b><span>{player.hand.length} ใบ</span>{active&&<i>กำลังเล่น</i>}</div>{!me&&<div className="opponent-cards">{player.hand.slice(0,5).map((c,i)=><Card key={i} back small/>)}{player.hand.length>5&&<small>+{player.hand.length-5}</small>}</div>}</div>}
