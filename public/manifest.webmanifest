@@ -1,0 +1,5 @@
+{
+ "name":"UNO REAL","short_name":"UNO REAL","start_url":"/","display":"standalone",
+ "background_color":"#102b25","theme_color":"#102b25",
+ "icons":[{"src":"/uno-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
