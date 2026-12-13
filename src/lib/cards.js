@@ -1,0 +1,14 @@
+export const COLORS=['red','blue','green','yellow']
+export const colorNames={red:'แดง',blue:'น้ำเงิน',green:'เขียว',yellow:'เหลือง',wild:'พิเศษ'}
+export const makeDeck=()=>{const d=[]; let id=0; for(const color of COLORS){d.push({id:id++,color,value:'0'}); for(let n=1;n<=9;n++)for(let k=0;k<2;k++)d.push({id:id++,color,value:String(n)}); for(const value of ['skip','reverse','draw2'])for(let k=0;k<2;k++)d.push({id:id++,color,value})} for(const value of ['wild','wild4'])for(let k=0;k<4;k++)d.push({id:id++,color:'wild',value}); return d}
+export const shuffle=a=>{const x=[...a];for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x}
+export const label=v=>({'skip':'ข้าม','reverse':'กลับทิศ','draw2':'+2','wild':'เปลี่ยนสี','wild4':'+4'}[v]??v)
+export const playable=(card,top,activeColor)=>card.color==='wild'||card.color===activeColor||card.value===top.value
+export function createGame(names){let deck=shuffle(makeDeck()),players=names.map((name,i)=>({id:String(i),name,hand:deck.splice(0,7)}));let discard=[deck.shift()];while(discard[0].color==='wild')discard.push(deck.shift());return {players,deck,discard,turn:0,direction:1,activeColor:discard[0].color,pending:0,status:'playing',winner:null}}
+export function takeCards(g,idx,count){const s={...g,players:g.players.map(p=>({...p,hand:[...p.hand]})),deck:[...g.deck],discard:[...g.discard]};let n=count;while(n>0){if(!s.deck.length){if(s.discard.length<=1)break;const top=s.discard.pop();s.deck=shuffle(s.discard);s.discard=[top]}s.players[idx].hand.push(s.deck.pop());n--}return s}
+export function playCard(g,playerId,cardId,chosenColor){let s={...g,players:g.players.map(p=>({...p,hand:[...p.hand]})),deck:[...g.deck],discard:[...g.discard]};if(s.status!=='playing'||s.players[s.turn].id!==playerId)throw Error('ยังไม่ถึงตาของคุณ');const p=s.players[s.turn],i=p.hand.findIndex(c=>c.id===cardId);if(i<0)throw Error('ไม่พบไพ่');const c=p.hand[i];if(!playable(c,s.discard.at(-1),s.activeColor))throw Error('ไพ่ใบนี้ยังลงไม่ได้');if(c.value==='wild4'&&p.hand.some(x=>x.color===s.activeColor))throw Error('ลง +4 ได้เมื่อไม่มีไพ่สีปัจจุบัน');p.hand.splice(i,1);s.discard.push(c);s.activeColor=c.color==='wild'?(chosenColor||'red'):c.color;
+if(!p.hand.length){s.status='finished';s.winner=p.name;return s}
+const step=()=>{s.turn=(s.turn+s.direction+s.players.length)%s.players.length}
+if(c.value==='skip'){step();step()}else if(c.value==='reverse'){s.direction*=-1;if(s.players.length===2)step()}else{step();if(c.value==='draw2'||c.value==='wild4'){const target=s.turn;s=takeCards(s,target,c.value==='draw2'?2:4);step()}}
+return s}
+export function drawTurn(g,playerId){if(g.players[g.turn].id!==playerId)throw Error('ยังไม่ถึงตาของคุณ');let s=takeCards(g,g.turn,1);s={...s,players:s.players.map(p=>({...p,hand:[...p.hand]}))};s.turn=(s.turn+s.direction+s.players.length)%s.players.length;return s}
